@@ -1,7 +1,6 @@
 package sites
 
 import (
-	"fmt"
 	"net/url"
 	"strings"
 
@@ -19,20 +18,21 @@ func fetch() ([]Article, error) {
 		return nil, err
 	}
 
-	articleElements := doc.Find("main [role='listitem']")
+	articleElements := doc.Find("section[aria-labelledby='community-posts'] li")
 	articles := goquery.Map(articleElements, func(_ int, s *goquery.Selection) Article {
-		dateElement := s.Find("b")
-		linkElement := s.Find("a")
-		typeElement := s.Find("[type]")
+		titleElement := s.Find("h3")
+		descriptionElement := s.Find(".encore-text-body-medium")
+		dateElement := s.Find(".encore-text-body-small-bold").First()
+		linkElement := s.Find("a[href^='/blog/']")
 
-		postDate := strings.Trim(dateElement.Text(), " ")
-		postTitle := strings.Trim(linkElement.Text(), " ")
-		postType := strings.Trim(typeElement.Text(), " ")
+		postTitle := strings.TrimSpace(titleElement.Text())
+		postDescription := strings.TrimSpace(descriptionElement.Text())
+		postDate := strings.TrimSpace(strings.SplitN(dateElement.Text(), " · ", 2)[0])
 		postUrl, _ := url.JoinPath(BASE_URL, linkElement.AttrOr("href", ""))
 
 		return Article{
 			Date:        toRssDateFromFormat(postDate, "F j, Y"),
-			Description: fmt.Sprintf("%s - %s", postType, postTitle),
+			Description: postDescription,
 			Link:        postUrl,
 			Title:       postTitle,
 		}
