@@ -11,10 +11,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
 
       - name: Setup Go env
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # 7.1.0
         with:
           go-version-file: 'go.mod'
 
@@ -22,9 +22,9 @@ jobs:
         run: make build
 
       - name: Setup Node env
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # 7.2.0
         with:
-          node-version: '24'
+          node-version: '26'
 
       - name: Install AWS CDK
         run: npm install -g aws-cdk
